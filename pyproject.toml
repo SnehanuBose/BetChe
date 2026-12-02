@@ -18,6 +18,9 @@ dependencies = [
 ui = [
     "PySide6>=6.6.0",
 ]
+build = [
+    "pyinstaller>=6.0.0",
+]
 dev = [
     "pytest>=8.0.0",
     "PySide6>=6.6.0",

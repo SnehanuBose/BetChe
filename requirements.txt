@@ -1,0 +1,9 @@
+# Core SDK
+numpy>=1.26.0
+capstone>=5.0.0
+
+# Dark-mode Desktop UI
+PySide6>=6.6.0
+
+# Automated Testing
+pytest>=8.0.0

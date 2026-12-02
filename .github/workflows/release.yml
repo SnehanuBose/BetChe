@@ -1,0 +1,59 @@
+name: Build & Release Windows Installer
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release-win64:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies and PyInstaller
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          pip install -r requirements.txt
+          pip install -e . pyinstaller
+
+      - name: Install Inno Setup 6
+        run: choco install innosetup -y
+
+      - name: Run automated test suite
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: pytest tests/
+
+      - name: Build portable bundle, standalone exe, and Windows installer
+        shell: pwsh
+        run: |
+          $tagName = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $ver = $tagName.TrimStart("v")
+          .\scripts\build_release.ps1 -Version $ver -PythonExe python
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          name: BetChe ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }} (Windows x64)
+          generate_release_notes: true
+          files: |
+            dist/BetChe-Setup-*-win64.exe
+            dist/BetChe-*-win64.exe
+            dist/BetChe-*-win64.zip

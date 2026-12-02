@@ -219,3 +219,9 @@ def test_ui_large_64bit_progress_and_signals_no_overflow(qt_app, capsys):
     finally:
         window.close()
         qt_app.processEvents()
+
+
+def test_app_smoke_test_flag(qt_app):
+    from betche_ui.app import main
+
+    assert main(["betche", "--smoke-test"]) == 0

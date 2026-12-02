@@ -20,8 +20,15 @@ def create_app(argv: list[str] | None = None) -> tuple[QApplication, MainWindow]
     return app, window
 
 
-def main() -> int:
-    app, window = create_app(sys.argv)
+def main(argv: list[str] | None = None) -> int:
+    args = list(sys.argv if argv is None else argv)
+    if "--smoke-test" in args:
+        app, window = create_app(args)
+        window.show()
+        app.processEvents()
+        window.close()
+        return 0
+    app, window = create_app(args)
     window.show()
     return app.exec()
 

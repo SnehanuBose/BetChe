@@ -10,7 +10,14 @@ It uses only standard documented user-mode Win32 APIs (`OpenProcess`, `VirtualQu
 
 ```text
 BetChe/
+├── .github/workflows/release.yml   # Automated Windows CI build & GitHub Release
+├── .gitignore                      # Python, venv, cache, and native build ignores
+├── packaging/
+│   └── BetChe.iss                  # Inno Setup 6 Windows installer script
 ├── pyproject.toml                  # Package metadata & entry point (`betche`)
+├── requirements.txt                # Pip dependency specification (core, UI, tests)
+├── scripts/
+│   └── build_release.ps1           # Builds .exe, portable .zip, and Setup installer
 ├── src/
 │   ├── betche_core/                # Reusable headless Python SDK
 │   │   ├── win32.py                # 64-bit-safe ctypes Win32 bindings
@@ -74,7 +81,12 @@ BetChe/
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 2. Install BetChe with UI and dev/test dependencies
+# 2. Option A — Install using requirements.txt + editable local package
+pip install --upgrade pip
+pip install -r requirements.txt
+pip install -e .
+
+# 2. Option B — Or install directly from pyproject.toml
 pip install --upgrade pip setuptools wheel
 pip install -e ".[dev]"
 ```
@@ -184,6 +196,22 @@ The test suite verifies:
 - Multi-level pointer resolution across heap reallocation and native PE static-root pointer discovery/rescanning
 - x86/x64 Capstone disassembly, Watchlist JSON persistence, live `FreezeManager`, and `ScriptingEngine` execution
 - Headless PySide6 UI workflows, >2 GiB progress reporting, and 64-bit signal handling
+
+---
+
+## Building Windows Executables & Releases
+
+Download pre-built Windows x64 binaries (`BetChe-Setup-*.exe`, standalone `BetChe-*.exe`, or portable `.zip`) from the [GitHub Releases](https://github.com/SnehanuBose/BetChe/releases) page.
+
+To build locally:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+pip install pyinstaller
+.\scripts\build_release.ps1 -Version 0.1.0
+```
+
+This generates `dist\BetChe-v0.1.0-win64.zip`, `dist\BetChe-v0.1.0-win64.exe`, and (when Inno Setup 6 is installed) `dist\BetChe-Setup-v0.1.0-win64.exe`. Pushing a version tag (`git tag v0.1.0 && git push origin v0.1.0`) automatically builds and publishes all release artifacts via GitHub Actions.
 
 ---
 
