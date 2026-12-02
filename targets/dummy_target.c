@@ -47,11 +47,12 @@ __declspec(dllexport) int __stdcall DamagePlayer(int amount) {
 static void print_status(const char *event_name) {
     PlayerStats *p = g_game_root->world->player;
     printf(
-        "{\"event\":\"%s\",\"pid\":%lu,\"global_root_ptr\":%llu,"
+        "{\"event\":\"%s\",\"pid\":%lu,\"ptr_size\":%u,\"global_root_ptr\":%llu,"
         "\"root_addr\":%llu,\"world_addr\":%llu,\"player_addr\":%llu,"
         "\"health\":%d,\"mana\":%.3f,\"gold\":%u,\"score\":%lld}\n",
         event_name,
         (unsigned long)GetCurrentProcessId(),
+        (unsigned int)sizeof(void *),
         (unsigned long long)(uintptr_t)&g_game_root,
         (unsigned long long)(uintptr_t)g_game_root,
         (unsigned long long)(uintptr_t)g_game_root->world,

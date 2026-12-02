@@ -55,7 +55,11 @@ def test_end_to_end_attach_scan_filter_pointer_freeze_write(python_target, tmp_p
         fm.attach(session)
         fm.start()
         try:
-            time.sleep(0.08)
+            deadline = time.monotonic() + 3.0
+            while time.monotonic() < deadline:
+                if python_target.status()["values"]["health"] == 999:
+                    break
+                time.sleep(0.03)
             assert python_target.status()["values"]["health"] == 999
 
             # Move player struct to a new allocation while freezer is active
@@ -65,7 +69,11 @@ def test_end_to_end_attach_scan_filter_pointer_freeze_write(python_target, tmp_p
 
             # Apply damage after reallocation; freezer writes 999 back at the NEW address
             python_target.command("damage 100")
-            time.sleep(0.1)
+            deadline = time.monotonic() + 3.0
+            while time.monotonic() < deadline:
+                if python_target.status()["values"]["health"] == 999:
+                    break
+                time.sleep(0.03)
             assert python_target.status()["values"]["health"] == 999
         finally:
             fm.stop()

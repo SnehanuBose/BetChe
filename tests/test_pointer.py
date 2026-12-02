@@ -92,9 +92,9 @@ def test_native_pe_static_root_pointer_scan_and_exports(native_target):
     player_addr = int(info["player_addr"])
 
     with ProcessSession.open(ctrl.pid) as session:
-        # Native MinGW target is 32-bit WoW64!
-        assert session.is_64bit is False
-        assert session.pointer_size == 4
+        expected_ptr_size = int(info.get("ptr_size", 4))
+        assert session.pointer_size == expected_ptr_size
+        assert session.is_64bit is (expected_ptr_size == 8)
 
         # Verify PE exports on native target
         exports = session.get_module_exports(exe_path.name)

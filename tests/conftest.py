@@ -104,7 +104,7 @@ def native_target(tmp_path: Path):
     env = os.environ.copy()
     env["PATH"] = str(Path(gcc).parent) + os.pathsep + env.get("PATH", "")
     build = subprocess.run(
-        [gcc, "-O2", str(DUMMY_C), "-o", str(exe_path)],
+        [gcc, "-O2", "-static-libgcc", str(DUMMY_C), "-o", str(exe_path)],
         capture_output=True,
         text=True,
         env=env,
@@ -123,6 +123,7 @@ def native_target(tmp_path: Path):
         stderr=subprocess.PIPE,
         text=True,
         bufsize=1,
+        env=env,
     )
     assert proc.stdout is not None
     raw = proc.stdout.readline()

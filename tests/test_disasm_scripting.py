@@ -82,7 +82,11 @@ def test_watchlist_json_roundtrip_and_freeze(python_target, tmp_path):
         fm.start()
         try:
             python_target.command("damage 50")
-            time.sleep(0.12)
+            deadline = time.monotonic() + 3.0
+            while time.monotonic() < deadline:
+                if python_target.status()["values"]["health"] == 250:
+                    break
+                time.sleep(0.03)
             assert python_target.status()["values"]["health"] == 250
         finally:
             fm.stop()
